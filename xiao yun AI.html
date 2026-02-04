@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小运智能助手 - 多功能AI助手</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-color: #f9fafb;
+            --card-color: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* 密码保护界面 */
+        #passwordProtection {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        .password-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .password-container h2 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .password-container p {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .password-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        
+        .password-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .password-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .password-error {
+            color: var(--danger-color);
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .password-hint {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 15px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            display: none; /* 默认隐藏，密码验证后显示 */
+        }
+        
+        /* 顶部导航栏 */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .logo-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .logo-text p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--card-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-grow: 1;
+        }
+        
+        /* 左侧聊天区域 */
+        .chat-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--card-color);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+        }
+        
+        .chat-header h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-box {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .message {
+            display: flex;
+            gap: 15px;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+        
+        .user-message .message-avatar {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: white;
+        }
+        
+        .bot-message .message-avatar {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+        }
+        
+        .message-content {
+            max-width: 80%;
+            padding: 18px 22px;
+            border-radius: 18px;
+            line-height: 1.6;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .user-message .message-content {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-top-right-radius: 5px;
+        }
+        
+        .bot-message .message-content {
+            background-color: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-top-left-radius: 5px;
+        }
+        
+        .message-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .chat-input-container {
+            padding: 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 15px;
+        }
+        
+        .chat-input {
+            flex-grow: 1;
+            padding: 18px 22px;
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            font-size: 16px;
+            resize: none;
+            min-height: 60px;
+            max-height: 120px;
+            transition: all 0.3s;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .chat-send-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-self: flex-end;
+        }
+        
+        .chat-send-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* 右侧功能区域 */
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .card {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+        }
+        
+        .card-icon.math {
+            background: linear-gradient(135deg, var(--secondary-color), #34d399);
+        }
+        
+        .card-icon.english {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        }
+        
+        .card-icon.chinese {
+            background: linear-gradient(135deg, #ec4899, #d946ef);
+        }
+        
+        .card-icon.chat {
+            background: linear-gradient(135deg, var(--warning-color), #fbbf24);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        
+        .feature-item:hover {
+            background-color: rgba(99, 102, 241, 0.05);
+            border-color: var(--border-color);
+        }
+        
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+        
+        .feature-text h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .feature-text p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        /* 特殊消息样式 */
+        .special-message {
+            background-color: #f0f9ff;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 10px;
+        }
+        
+        .special-message h4 {
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .special-message p {
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+        
+        .example-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .example-item {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .example-item:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        /* 底部状态栏 */
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 10px;
+        }
+        
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-link:hover {
+            color: var(--primary-color);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .chat-header, .card {
+                padding: 20px;
+            }
+            
+            .chat-box {
+                padding: 20px;
+            }
+            
+            .message-content {
+                max-width: 90%;
+            }
+            
+            .password-container {
+                padding: 30px 20px;
+            }
+        }
+        
+        /* 加载动画 */
+        .typing-indicator {
+            display: none;
+            padding: 15px 20px;
+            background-color: white;
+            border-radius: 18px;
+            width: fit-content;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            opacity: 0.4;
+        }
+        
+        .typing-indicator span:nth-child(1) {
+            animation: typing 1.5s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation: typing 1.5s infinite 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation: typing 1.5s infinite 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.4; }
+            30% { opacity: 1; }
+        }
+        
+        /* 记忆上下文指示器 */
+        .context-indicator {
+            background-color: #f0f9ff;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--primary-color);
+            border-left: 3px solid var(--primary-color);
+            display: none;
+        }
+        
+        .context-indicator i {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 密码保护界面 -->
+    <div id="passwordProtection">
+        <div class="password-container">
+            <div style="margin-bottom: 30px;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: white; font-size: 36px;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h2>小运智能助手</h2>
+                <p>多功能AI助手 - 请验证身份后使用</p>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <input type="password" class="password-input" id="passwordInput" placeholder="请输入访问密码" autocomplete="off">
+                <button class="password-btn" id="passwordBtn">
+                    <i class="fas fa-unlock-alt"></i> 进入系统
+                </button>
+                <div class="password-error" id="passwordError">
+                    <i class="fas fa-exclamation-circle"></i> 密码错误，请重试
+                </div>
+                <div class="password-hint">
+                    提示：密码为8位数字，与日期相关
+                </div>
+            </div>
+            
+            <div style="font-size: 13px; color: #888; margin-top: 20px;">
+                <p>本系统提供数学解题、单词查询、汉字解析和智能对话功能</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主内容区域 (默认隐藏) -->
+    <div class="container" id="mainContainer">
+        <!-- 顶部导航栏 -->
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>小运智能助手</h1>
+                    <p>多功能AI助手：数学解题、单词查询、汉字解析、智能聊天</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="memoryBtn">
+                    <i class="fas fa-brain"></i> 记忆状态
+                </button>
+                <button class="btn btn-primary" id="newChatBtn">
+                    <i class="fas fa-plus"></i> 新对话
+                </button>
+            </div>
+        </header>
+        
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 左侧聊天区域 -->
+            <section class="chat-section">
+                <div class="chat-header">
+                    <h2>小运智能助手 <span style="font-size: 14px; opacity: 0.9;">(记忆功能已启用)</span></h2>
+                    <p>我是小运，您的专属智能助手，可以帮您解答数学问题、查询单词、解析汉字，还能与您聊天！</p>
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-box" id="chatBox">
+                        <div class="message bot-message">
+                            <div class="message-avatar">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <p>您好！我是小运，您的多功能AI助手。</p>
+                                <p>我具有记忆功能，能够记住我们之前的对话内容，让交流更加连贯自然。</p>
+                                <p>作为小运智能体，我能帮助您：</p>
+                                <ul style="margin-left: 20px; margin-top: 10px;">
+                                    <li>解答数学题（四则运算、次方、根号、方程式等）</li>
+                                    <li>查询英语单词（词义、例句、发音）</li>
+                                    <li>解析汉字（拼音、部首、释义）</li>
+                                    <li>进行智能对话（学习、生活、娱乐等话题）</li>
+                                </ul>
+                                <p>试试问我："13的13次方等于多少？"、"根号16等于多少？"、"苹果的英文是什么？"、"解析'爱'这个字" 或和我聊聊天吧！</p>
+                                <div class="context-indicator" id="welcomeContext">
+                                    <i class="fas fa-info-circle"></i> 我会记住我们的对话内容，提供连贯的交流体验
+                                </div>
+                                <div class="message-time">刚刚</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="typing-indicator" id="typingIndicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="chatInput" placeholder="输入你的问题或想聊的话题... (可输入数学题、英语单词、汉字或直接聊天)"></textarea>
+                        <button class="chat-send-btn" id="sendBtn" type="button">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 右侧功能区域 -->
+            <aside class="sidebar">
+                <!-- 数学功能卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon math">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">数学解题</h3>
+                            <p class="card-subtitle">解答各类数学问题</p>
+                        </div>
+                    </div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="计算：15 + 27 × 3">
+                            <div class="feature-icon">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>四则运算</h4>
+                                <p>加减乘除，括号运算</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" data-example="计算：13的13次方">
+                            <div class="feature-icon">
+                                <i class="fas fa-superscript"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>次方计算</h4>
+                                <p>支持^或"的几次方"</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" data-example="计算：根号16 + 根号9">
+                            <div class="feature-icon">
+                                <i class="fas fa-square-root-alt"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>根号计算</h4>
+                                <p>平方根、立方根等</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 英语功能卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon english">
+                            <i class="fas fa-language"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">英语单词查询</h3>
+                            <p class="card-subtitle">查询单词释义和用法</p>
+                        </div>
+                    </div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="查询单词：apple">
+                            <div class="feature-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>单词释义</h4>
+                                <p>中文意思、词性</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" data-example="查询：happy 的例句">
+                            <div class="feature-icon">
+                                <i class="fas fa-comment-dots"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>例句展示</h4>
+                                <p>常用搭配和例句</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" data-example="查询：beautiful 的同义词">
+                            <div class="feature-icon">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>同反义词</h4>
+                                <p>同义词、反义词</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 汉字功能卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon chinese">
+                            <i class="fas fa-font"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">汉字解析</h3>
+                            <p class="card-subtitle">解析汉字结构和含义</p>
+                        </div>
+                    </div>
+                    <div class="feature-list">
+                        <div class="feature-item" data-example="解析汉字：爱">
+                            <div class="feature-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>基本信息</h4>
+                                <p>拼音、部首、笔画</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" data-example="解析：明 的含义">
+                            <div class="feature-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>汉字释义</h4>
+                                <p>基本含义和引申义</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" data-example="查询：水 的组词">
+                            <div class="feature-icon">
+                                <i class="fas fa-cubes"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>组词示例</h4>
+                                <p>常见词语和成语</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 记忆状态卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon chat">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">记忆状态</h3>
+                            <p class="card-subtitle">对话记忆和上下文</p>
+                        </div>
+                    </div>
+                    <div class="feature-list">
+                        <div class="feature-item" id="memoryStatus">
+                            <div class="feature-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>记忆存储</h4>
+                                <p id="memoryCount">0 条对话记忆</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" id="contextStatus">
+                            <div class="feature-icon">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>上下文长度</h4>
+                                <p id="contextLength">最近 0 轮对话</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" id="clearMemoryBtn">
+                            <div class="feature-icon">
+                                <i class="fas fa-trash-alt"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>清空记忆</h4>
+                                <p>重置对话上下文</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+        
+        <!-- 底部状态栏 -->
+        <footer>
+            <div class="footer-links">
+                <a href="#" class="footer-link">隐私政策</a>
+                <a href="#" class="footer-link">使用条款</a>
+                <a href="#" class="footer-link">关于我们</a>
+                <a href="#" class="footer-link">帮助中心</a>
+            </div>
+            <p>© 2023 小运智能助手 | 记忆功能已启用 | 数据为模拟示例，仅供参考学习</p>
+        </footer>
+    </div>
+
+    <script>
+        // 密码验证
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordProtection = document.getElementById('passwordProtection');
+            const mainContainer = document.getElementById('mainContainer');
+            const passwordInput = document.getElementById('passwordInput');
+            const passwordBtn = document.getElementById('passwordBtn');
+            const passwordError = document.getElementById('passwordError');
+            const welcomeContext = document.getElementById('welcomeContext');
+            
+            // 正确密码
+            const correctPassword = '20260203';
+            
+            // 检查是否已经通过密码验证
+            if (localStorage.getItem('passwordVerified') === 'true') {
+                passwordProtection.style.display = 'none';
+                mainContainer.style.display = 'flex';
+                welcomeContext.style.display = 'block';
+                initializeApp();
+            }
+            
+            // 密码验证函数
+            function verifyPassword() {
+                const inputPassword = passwordInput.value.trim();
+                
+                if (inputPassword === correctPassword) {
+                    // 密码正确，隐藏密码界面，显示主界面
+                    passwordProtection.style.display = 'none';
+                    mainContainer.style.display = 'flex';
+                    passwordError.style.display = 'none';
+                    
+                    // 存储验证状态到本地存储
+                    localStorage.setItem('passwordVerified', 'true');
+                    
+                    // 显示欢迎消息
+                    setTimeout(() => {
+                        welcomeContext.style.display = 'block';
+                    }, 500);
+                    
+                    // 初始化应用
+                    initializeApp();
+                } else {
+                    // 密码错误
+                    passwordError.style.display = 'block';
+                    passwordInput.focus();
+                    passwordInput.select();
+                }
+            }
+            
+            // 事件监听器
+            passwordBtn.addEventListener('click', verifyPassword);
+            
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    verifyPassword();
+                }
+            });
+            
+            // 初始焦点
+            passwordInput.focus();
+        });
+        
+        // 主应用程序初始化
+        function initializeApp() {
+            // 获取DOM元素
+            const chatBox = document.getElementById('chatBox');
+            const chatInput = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const newChatBtn = document.getElementById('newChatBtn');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const memoryStatus = document.getElementById('memoryStatus');
+            const memoryCount = document.getElementById('memoryCount');
+            const contextStatus = document.getElementById('contextStatus');
+            const contextLength = document.getElementById('contextLength');
+            const clearMemoryBtn = document.getElementById('clearMemoryBtn');
+            const memoryBtn = document.getElementById('memoryBtn');
+            
+            // 对话记忆系统
+            let conversationMemory = JSON.parse(localStorage.getItem('conversationMemory')) || [];
+            let conversationContext = [];
+            const MAX_MEMORY_ITEMS = 50;
+            const MAX_CONTEXT_LENGTH = 10;
+            
+            // 更新记忆状态显示
+            function updateMemoryStatus() {
+                memoryCount.textContent = `${conversationMemory.length} 条对话记忆`;
+                contextLength.textContent = `最近 ${conversationContext.length} 轮对话`;
+                
+                // 保存到本地存储
+                localStorage.setItem('conversationMemory', JSON.stringify(conversationMemory));
+            }
+            
+            // 清空记忆
+            clearMemoryBtn.addEventListener('click', function() {
+                if (confirm('确定要清空所有对话记忆吗？这将重置上下文，但不会删除当前对话。')) {
+                    conversationMemory = [];
+                    conversationContext = [];
+                    localStorage.removeItem('conversationMemory');
+                    updateMemoryStatus();
+                    
+                    // 显示提示
+                    addMessage('已清空所有对话记忆，上下文已重置。作为小运智能体，我会从零开始重新学习与您的对话。', 'bot');
+                }
+            });
+            
+            // 显示记忆状态详情
+            memoryBtn.addEventListener('click', function() {
+                let memoryDetails = `💾 小运智能体记忆系统状态：\n\n`;
+                memoryDetails += `• 总记忆条数：${conversationMemory.length}\n`;
+                memoryDetails += `• 当前上下文：${conversationContext.length} 轮对话\n`;
+                memoryDetails += `• 记忆容量：${MAX_MEMORY_ITEMS} 条\n`;
+                memoryDetails += `• 上下文长度：${MAX_CONTEXT_LENGTH} 轮\n\n`;
+                memoryDetails += `作为小运智能体，我会参考最近的对话内容，提供更连贯的交流体验。`;
+                
+                addMessage(memoryDetails, 'bot');
+            });
+            
+            // 初始化记忆状态显示
+            updateMemoryStatus();
+            
+            // 英语单词数据库（大幅扩充）
+            const englishWords = {
+                'apple': {
+                    word: 'apple',
+                    pronunciation: '/ˈæp(ə)l/',
+                    meaning: 'n. 苹果；苹果树',
+                    details: '一种常见的水果，圆形，味道甜脆，有红色、绿色或黄色等品种。',
+                    examples: [
+                        'I eat an apple every day. (我每天吃一个苹果。)',
+                        'She gave the teacher an apple. (她给老师一个苹果。)',
+                        'The apple tree is full of fruit. (苹果树上结满了果实。)'
+                    ],
+                    synonyms: ['fruit', 'pomaceous fruit'],
+                    category: '水果/食物'
+                },
+                'happy': {
+                    word: 'happy',
+                    pronunciation: '/ˈhæpi/',
+                    meaning: 'adj. 快乐的；幸福的；满意的',
+                    details: '形容感到或表现出快乐、满足或喜悦的情绪状态。',
+                    examples: [
+                        'I am happy to see you. (我很高兴见到你。)',
+                        'She has a happy family. (她有一个幸福的家庭。)',
+                        'They were happy with the results. (他们对结果感到满意。)'
+                    ],
+                    synonyms: ['joyful', 'cheerful', 'delighted'],
+                    antonyms: ['sad', 'unhappy', 'miserable'],
+                    category: '情感'
+                },
+                'beautiful': {
+                    word: 'beautiful',
+                    pronunciation: '/ˈbjuːtɪf(ə)l/',
+                    meaning: 'adj. 美丽的；美好的；出色的',
+                    details: '形容在视觉、听觉或其他感官上给人以愉悦、美好感受的事物。',
+                    examples: [
+                        'She is a beautiful woman. (她是一位美丽的女士。)',
+                        'The sunset was beautiful. (日落很美。)',
+                        'He played a beautiful melody. (他演奏了一首优美的旋律。)'
+                    ],
+                    synonyms: ['pretty', 'lovely', 'gorgeous'],
+                    antonyms: ['ugly', 'plain', 'unattractive'],
+                    category: '外观/描述'
+                },
+                'computer': {
+                    word: 'computer',
+                    pronunciation: '/kəmˈpjuːtə(r)/',
+                    meaning: 'n. 计算机；电脑',
+                    details: '一种能够按照程序自动进行高速计算和数据处理，并具有存储功能的电子设备。',
+                    examples: [
+                        'I use my computer for work. (我用电脑工作。)',
+                        'The computer is running slowly. (电脑运行得很慢。)',
+                        'He bought a new computer yesterday. (他昨天买了一台新电脑。)'
+                    ],
+                    synonyms: ['PC', 'machine', 'device'],
+                    category: '科技'
+                },
+                'education': {
+                    word: 'education',
+                    pronunciation: '/ˌedʒuˈkeɪʃ(ə)n/',
+                    meaning: 'n. 教育；培养；教育学',
+                    details: '通过教学、训练或研究来传授知识、技能和价值观的过程。',
+                    examples: [
+                        'Education is important for children. (教育对孩子很重要。)',
+                        'He received a good education. (他接受了良好的教育。)',
+                        'The government invests in education. (政府投资教育。)'
+                    ],
+                    synonyms: ['schooling', 'teaching', 'instruction'],
+                    category: '社会/教育'
+                },
+                'friend': {
+                    word: 'friend',
+                    pronunciation: '/frend/',
+                    meaning: 'n. 朋友；友人；支持者',
+                    details: '与自己有友好关系的人，彼此喜欢、信任并互相帮助。',
+                    examples: [
+                        'She is my best friend. (她是我最好的朋友。)',
+                        'We have been friends for years. (我们已经是多年的朋友了。)',
+                        'A true friend will always support you. (真正的朋友会永远支持你。)'
+                    ],
+                    synonyms: ['companion', 'pal', 'buddy'],
+                    antonyms: ['enemy', 'foe', 'rival'],
+                    category: '人际关系'
+                },
+                'knowledge': {
+                    word: 'knowledge',
+                    pronunciation: '/ˈnɒlɪdʒ/',
+                    meaning: 'n. 知识；学问；了解',
+                    details: '通过经验或学习获得的事实、信息、技能和理解。',
+                    examples: [
+                        'He has extensive knowledge of history. (他有广泛的历史知识。)',
+                        'Knowledge is power. (知识就是力量。)',
+                        'She shared her knowledge with the students. (她与学生们分享她的知识。)'
+                    ],
+                    synonyms: ['wisdom', 'understanding', 'expertise'],
+                    antonyms: ['ignorance', 'unawareness'],
+                    category: '抽象概念'
+                },
+                'mountain': {
+                    word: 'mountain',
+                    pronunciation: '/ˈmaʊntən/',
+                    meaning: 'n. 山；山脉；大量',
+                    details: '地球表面自然形成的高耸部分，通常高于周围的地形。',
+                    examples: [
+                        'We climbed the mountain last summer. (我们去年夏天爬了那座山。)',
+                        'The Himalayas are the highest mountains in the world. (喜马拉雅山脉是世界上最高的山脉。)',
+                        'She faces a mountain of work. (她面临大量工作。)'
+                    ],
+                    synonyms: ['peak', 'hill', 'mount'],
+                    category: '自然/地理'
+                },
+                'ocean': {
+                    word: 'ocean',
+                    pronunciation: '/ˈəʊʃ(ə)n/',
+                    meaning: 'n. 海洋；大海；大量',
+                    details: '覆盖地球表面大部分面积的咸水体，分为太平洋、大西洋、印度洋、北冰洋和南冰洋。',
+                    examples: [
+                        'The ocean covers about 71% of the Earth\'s surface. (海洋覆盖了地球表面约71%的面积。)',
+                        'We swam in the ocean every day. (我们每天都在海洋里游泳。)',
+                        'There is an ocean of difference between them. (他们之间有天壤之别。)'
+                    ],
+                    synonyms: ['sea', 'deep', 'main'],
+                    category: '自然/地理'
+                },
+                'sunshine': {
+                    word: 'sunshine',
+                    pronunciation: '/ˈsʌnʃaɪn/',
+                    meaning: 'n. 阳光；日光；快乐',
+                    details: '太阳发出的光线和热量；也比喻快乐和温暖。',
+                    examples: [
+                        'The room was filled with sunshine. (房间里充满了阳光。)',
+                        'She brings sunshine into our lives. (她给我们的生活带来快乐。)',
+                        'We need some sunshine to grow plants. (我们需要阳光来种植植物。)'
+                    ],
+                    synonyms: ['sunlight', 'daylight', 'light'],
+                    antonyms: ['shadow', 'darkness'],
+                    category: '自然/天气'
+                },
+                'universe': {
+                    word: 'universe',
+                    pronunciation: '/ˈjuːnɪvɜːs/',
+                    meaning: 'n. 宇宙；万物；领域',
+                    details: '所有存在的空间、时间、物质和能量，包括所有行星、恒星、星系和所有其他形式的物质和能量。',
+                    examples: [
+                        'The universe is constantly expanding. (宇宙在不断扩张。)',
+                        'We are just a small part of the universe. (我们只是宇宙的一小部分。)',
+                        'He has created his own universe in his novels. (他在小说中创造了自己的世界。)'
+                    ],
+                    synonyms: ['cosmos', 'creation', 'world'],
+                    category: '科学/宇宙'
+                },
+                'victory': {
+                    word: 'victory',
+                    pronunciation: '/ˈvɪkt(ə)ri/',
+                    meaning: 'n. 胜利；成功；克服',
+                    details: '在竞争、战斗或努力中取得成功或优势的状态。',
+                    examples: [
+                        'They celebrated their victory. (他们庆祝胜利。)',
+                        'The victory was hard-won. (这次胜利来之不易。)',
+                        'This is a victory for justice. (这是正义的胜利。)'
+                    ],
+                    synonyms: ['triumph', 'win', 'success'],
+                    antonyms: ['defeat', 'loss', 'failure'],
+                    category: '抽象概念'
+                },
+                'wisdom': {
+                    word: 'wisdom',
+                    pronunciation: '/ˈwɪzdəm/',
+                    meaning: 'n. 智慧；明智；知识',
+                    details: '基于经验、知识和良好判断力做出正确决策和判断的能力。',
+                    examples: [
+                        'With age comes wisdom. (随着年龄增长，智慧也随之而来。)',
+                        'She offered words of wisdom. (她提供了智慧的建议。)',
+                        'Ancient wisdom is still valuable today. (古老的智慧在今天仍然有价值。)'
+                    ],
+                    synonyms: ['insight', 'intelligence', 'sagacity'],
+                    antonyms: ['foolishness', 'stupidity'],
+                    category: '抽象概念'
+                },
+                'xylophone': {
+                    word: 'xylophone',
+                    pronunciation: '/ˈzaɪləfəʊn/',
+                    meaning: 'n. 木琴',
+                    details: '一种由一系列定音木条组成的打击乐器，用木槌敲击发声。',
+                    examples: [
+                        'The child played a tune on the xylophone. (孩子在木琴上演奏了一首曲子。)',
+                        'The xylophone is often used in orchestras. (木琴常用于管弦乐队。)',
+                        'She learned to play the xylophone in school. (她在学校学会了弹奏木琴。)'
+                    ],
+                    synonyms: ['marimba', 'glockenspiel'],
+                    category: '音乐/乐器'
+                },
+                'yesterday': {
+                    word: 'yesterday',
+                    pronunciation: '/ˈjestədeɪ/',
+                    meaning: 'n. 昨天；近日；过去 adv. 在昨天',
+                    details: '当前日期的前一天；也比喻不久前的过去。',
+                    examples: [
+                        'Yesterday was Monday. (昨天是星期一。)',
+                        'I saw her yesterday. (我昨天见到了她。)',
+                        'The technology of yesterday seems outdated today. (过去的技术今天似乎已经过时了。)'
+                    ],
+                    synonyms: ['the past', 'the other day'],
+                    antonyms: ['tomorrow', 'the future'],
+                    category: '时间'
+                },
+                'zealous': {
+                    word: 'zealous',
+                    pronunciation: '/ˈzeləs/',
+                    meaning: 'adj. 热心的；热情的；积极的',
+                    details: '表现出极大的热情、能量和兴趣去做某事。',
+                    examples: [
+                        'He is a zealous supporter of the cause. (他是这项事业的热心支持者。)',
+                        'She is zealous in her work. (她对工作充满热情。)',
+                        'The zealous fans waited for hours. (热情的粉丝们等了几个小时。)'
+                    ],
+                    synonyms: ['enthusiastic', 'passionate', 'ardent'],
+                    antonyms: ['apathetic', 'indifferent'],
+                    category: '情感/态度'
+                },
+                'ambition': {
+                    word: 'ambition',
+                    pronunciation: '/æmˈbɪʃ(ə)n/',
+                    meaning: 'n. 雄心；抱负；野心',
+                    details: '实现某个目标或获得成功的强烈愿望。',
+                    examples: [
+                        'Her ambition is to become a doctor. (她的志向是成为一名医生。)',
+                        'He has great ambitions for his company. (他对公司有远大的抱负。)',
+                        'Ambition can be a powerful motivator. (雄心可以是一种强大的动力。)'
+                    ],
+                    synonyms: ['aspiration', 'goal', 'dream'],
+                    category: '抽象概念'
+                },
+                'bravery': {
+                    word: 'bravery',
+                    pronunciation: '/ˈbreɪvəri/',
+                    meaning: 'n. 勇敢；勇气',
+                    details: '面对危险、困难或痛苦时表现出的无畏品质。',
+                    examples: [
+                        'The firefighter showed great bravery. (消防员表现出极大的勇气。)',
+                        'It takes bravery to stand up for your beliefs. (坚持自己的信念需要勇气。)',
+                        'He was awarded a medal for his bravery. (他因勇敢而获得奖章。)'
+                    ],
+                    synonyms: ['courage', 'fearlessness', 'valor'],
+                    antonyms: ['cowardice', 'timidity'],
+                    category: '品质'
+                },
+                'creativity': {
+                    word: 'creativity',
+                    pronunciation: '/ˌkriːeɪˈtɪvəti/',
+                    meaning: 'n. 创造力；创造性',
+                    details: '产生新的、原创的想法或事物的能力。',
+                    examples: [
+                        'Art requires creativity and imagination. (艺术需要创造力和想象力。)',
+                        'She is known for her creativity in design. (她以设计创意而闻名。)',
+                        'The project encourages creativity in students. (这个项目鼓励学生的创造力。)'
+                    ],
+                    synonyms: ['innovation', 'originality', 'inventiveness'],
+                    antonyms: ['unimaginativeness'],
+                    category: '能力'
+                },
+                'diligence': {
+                    word: 'diligence',
+                    pronunciation: '/ˈdɪlɪdʒ(ə)ns/',
+                    meaning: 'n. 勤奋；勤勉',
+                    details: '认真、持续地努力工作的品质。',
+                    examples: [
+                        'Success comes from diligence and hard work. (成功来自勤奋和努力工作。)',
+                        'She studies with great diligence. (她学习非常勤奋。)',
+                        'His diligence was recognized by his employer. (他的勤奋得到了雇主的认可。)'
+                    ],
+                    synonyms: ['industriousness', 'hard work', 'perseverance'],
+                    antonyms: ['laziness', 'negligence'],
+                    category: '品质'
+                },
+                'eloquence': {
+                    word: 'eloquence',
+                    pronunciation: '/ˈeləkwəns/',
+                    meaning: 'n. 雄辩；口才',
+                    details: '用语言表达思想、情感的能力，尤指以有说服力和优美的方式。',
+                    examples: [
+                        'His elquence moved the audience. (他的雄辩感动了听众。)',
+                        'She spoke with great eloquence. (她说话非常有口才。)',
+                        'The politician was known for his eloquence. (这位政治家以雄辩著称。)'
+                    ],
+                    synonyms: ['articulateness', 'expressiveness', 'rhetoric'],
+                    category: '能力'
+                },
+                'freedom': {
+                    word: 'freedom',
+                    pronunciation: '/ˈfriːdəm/',
+                    meaning: 'n. 自由；自主',
+                    details: '不受约束或控制的状态；能够自主行动或表达的能力。',
+                    examples: [
+                        'Freedom is a basic human right. (自由是基本人权。)',
+                        'They fought for their freedom. (他们为自由而战。)',
+                        'The bird was released to freedom. (鸟儿被放归自由。)'
+                    ],
+                    synonyms: ['liberty', 'independence', 'autonomy'],
+                    antonyms: ['slavery', 'captivity'],
+                    category: '抽象概念'
+                },
+                'gratitude': {
+                    word: 'gratitude',
+                    pronunciation: '/ˈɡrætɪtjuːd/',
+                    meaning: 'n. 感激；感谢',
+                    details: '对收到的恩惠或善意表示感谢的情感。',
+                    examples: [
+                        'I would like to express my gratitude. (我想表达我的感激之情。)',
+                        'She felt deep gratitude for their help. (她对他们的帮助深表感激。)',
+                        'Gratitude can improve mental health. (感恩可以改善心理健康。)'
+                    ],
+                    synonyms: ['thankfulness', 'appreciation', 'gratefulness'],
+                    antonyms: ['ingratitude', 'ungratefulness'],
+                    category: '情感'
+                },
+                'harmony': {
+                    word: 'harmony',
+                    pronunciation: '/ˈhɑːməni/',
+                    meaning: 'n. 和谐；协调',
+                    details: '不同元素之间和平、协调地共存的状态。',
+                    examples: [
+                        'The choir sang in perfect harmony. (合唱团完美和谐地演唱。)',
+                        'We should live in harmony with nature. (我们应该与自然和谐相处。)',
+                        'The design has a pleasing harmony of colors. (这个设计有令人愉悦的色彩协调。)'
+                    ],
+                    synonyms: ['concord', 'accord', 'peace'],
+                    antonyms: ['discord', 'conflict'],
+                    category: '抽象概念'
+                },
+                'integrity': {
+                    word: 'integrity',
+                    pronunciation: '/ɪnˈteɡrəti/',
+                    meaning: 'n. 正直；诚实；完整',
+                    details: '坚持道德原则的品质；诚实和道德上一致的状态。',
+                    examples: [
+                        'He is a man of great integrity. (他是一个非常正直的人。)',
+                        'We must protect the integrity of the data. (我们必须保护数据的完整性。)',
+                        'Integrity is more important than success. (正直比成功更重要。)'
+                    ],
+                    synonyms: ['honesty', 'principle', 'uprightness'],
+                    antonyms: ['dishonesty', 'corruption'],
+                    category: '品质'
+                }
+            };
+            
+            // 汉字数据库（大幅扩充）
+            const chineseCharacters = {
+                '爱': {
+                    character: '爱',
+                    pinyin: 'ài',
+                    radical: '爫',
+                    strokes: 10,
+                    meaning: '动词：对人或事物有深厚感情；喜欢。名词：深厚的感情；爱情。',
+                    details: '爱是一种强烈的情感，可以是对人、事物或活动的深厚感情和关怀。',
+                    decomposition: '爫 + 冖 + 友',
+                    exampleWords: ['爱情', '爱心', '爱国', '关爱', '母爱', '友爱'],
+                    examplePhrases: [
+                        '我爱我的家人。',
+                        '他深深地爱着这片土地。',
+                        '父母的爱是无私的。'
+                    ]
+                },
+                '明': {
+                    character: '明',
+                    pinyin: 'míng',
+                    radical: '日',
+                    strokes: 8,
+                    meaning: '形容词：明亮；清楚；公开。动词：懂得；了解。',
+                    details: '由"日"和"月"组成，表示光亮、清楚，引申为明白、明确等含义。',
+                    decomposition: '日 + 月',
+                    exampleWords: ['明天', '明白', '明亮', '聪明', '声明', '光明'],
+                    examplePhrases: [
+                        '明天天气很好。',
+                        '我明白你的意思。',
+                        '这个房间很明亮。'
+                    ]
+                },
+                '水': {
+                    character: '水',
+                    pinyin: 'shuǐ',
+                    radical: '水',
+                    strokes: 4,
+                    meaning: '名词：无色无味的透明液体，化学式H₂O；河流；汁液。',
+                    details: '生命之源，地球上最常见的液体，也是五行之一，象征流动、柔顺。',
+                    decomposition: '单一结构',
+                    exampleWords: ['水果', '水面', '海水', '水流', '水平', '水彩'],
+                    examplePhrases: [
+                        '请给我一杯水。',
+                        '河水很清澈。',
+                        '水是生命之源。'
+                    ]
+                },
+                '学': {
+                    character: '学',
+                    pinyin: 'xué',
+                    radical: '子',
+                    strokes: 8,
+                    meaning: '动词：学习；模仿；研究。名词：学问；学科；学校。',
+                    details: '由"子"和"冖"组成，表示孩子在学习，是获取知识的过程。',
+                    decomposition: '子 + 冖',
+                    exampleWords: ['学习', '学生', '学校', '数学', '科学', '学期'],
+                    examplePhrases: [
+                        '我正在学习英语。',
+                        '他是一名好学生。',
+                        '学校明天放假。'
+                    ]
+                },
+                '家': {
+                    character: '家',
+                    pinyin: 'jiā',
+                    radical: '宀',
+                    strokes: 10,
+                    meaning: '名词：家庭；住所；学派。量词：用于家庭或企业。',
+                    details: '由"宀"（房屋）和"豕"（猪）组成，古代养猪是家庭的标志，表示住所。',
+                    decomposition: '宀 + 豕',
+                    exampleWords: ['家庭', '家人', '家乡', '国家', '家具', '科学家'],
+                    examplePhrases: [
+                        '我家有三口人。',
+                        '我想念我的家乡。',
+                        '国家需要人才。'
+                    ]
+                },
+                '和': {
+                    character: '和',
+                    pinyin: 'hé',
+                    radical: '口',
+                    strokes: 8,
+                    meaning: '形容词：温和；和谐。连词：和；与。名词：和平；总和。',
+                    details: '由"禾"和"口"组成，表示和谐一致，也指声音相应。',
+                    decomposition: '禾 + 口',
+                    exampleWords: ['和平', '和谐', '温和', '总和', '和蔼', '和气'],
+                    examplePhrases: [
+                        '我们热爱和平。',
+                        '这两个数字的和是10。',
+                        '他对人很和蔼。'
+                    ]
+                },
+                '天': {
+                    character: '天',
+                    pinyin: 'tiān',
+                    radical: '大',
+                    strokes: 4,
+                    meaning: '名词：天空；天气；自然；一天。形容词：天然的；天上的。',
+                    details: '由"一"和"大"组成，表示头顶上的空间，引申为自然、上天等含义。',
+                    decomposition: '一 + 大',
+                    exampleWords: ['天空', '天气', '今天', '明天', '天才', '天然'],
+                    examplePhrases: [
+                        '今天的天空很蓝。',
+                        '天气变冷了。',
+                        '他是一位天才。'
+                    ]
+                },
+                '地': {
+                    character: '地',
+                    pinyin: 'dì',
+                    radical: '土',
+                    strokes: 6,
+                    meaning: '名词：地球；地面；土地；地方。',
+                    details: '由"土"和"也"组成，表示土地、地方，与"天"相对。',
+                    decomposition: '土 + 也',
+                    exampleWords: ['地球', '土地', '地方', '地址', '地面', '地理'],
+                    examplePhrases: [
+                        '地球是我们的家园。',
+                        '这块土地很肥沃。',
+                        '请问这个地方怎么走？'
+                    ]
+                },
+                '人': {
+                    character: '人',
+                    pinyin: 'rén',
+                    radical: '人',
+                    strokes: 2,
+                    meaning: '名词：人类；人们；个人；人品。',
+                    details: '象形字，像侧面站立的人形，表示人类。',
+                    decomposition: '单一结构',
+                    exampleWords: ['人民', '人类', '人生', '人物', '人才', '人口'],
+                    examplePhrases: [
+                        '人民是国家的主人。',
+                        '人类是智慧的生物。',
+                        '人生短暂，要珍惜时间。'
+                    ]
+                },
+                '心': {
+                    character: '心',
+                    pinyin: 'xīn',
+                    radical: '心',
+                    strokes: 4,
+                    meaning: '名词：心脏；内心；思想；中心。',
+                    details: '象形字，像心脏的形状，表示心脏，也引申为思想、情感。',
+                    decomposition: '单一结构',
+                    exampleWords: ['心情', '心理', '心灵', '心脏', '中心', '心思'],
+                    examplePhrases: [
+                        '我今天心情很好。',
+                        '要关注青少年的心理健康。',
+                        '城市的中心很繁华。'
+                    ]
+                },
+                '山': {
+                    character: '山',
+                    pinyin: 'shān',
+                    radical: '山',
+                    strokes: 3,
+                    meaning: '名词：山峰；山脉；像山的东西。',
+                    details: '象形字，像山峰的形状，表示山。',
+                    decomposition: '单一结构',
+                    exampleWords: ['山峰', '山脉', '山水', '江山', '高山', '山丘'],
+                    examplePhrases: [
+                        '这座山很高。',
+                        '中国的山脉很多。',
+                        '他喜欢画山水画。'
+                    ]
+                },
+                '月': {
+                    character: '月',
+                    pinyin: 'yuè',
+                    radical: '月',
+                    strokes: 4,
+                    meaning: '名词：月亮；月份；月光。',
+                    details: '象形字，像弯月的形状，表示月亮。',
+                    decomposition: '单一结构',
+                    exampleWords: ['月亮', '月光', '月份', '月球', '月饼', '月牙'],
+                    examplePhrases: [
+                        '今晚的月亮很圆。',
+                        '现在是几月份？',
+                        '中秋节要吃月饼。'
+                    ]
+                },
+                '日': {
+                    character: '日',
+                    pinyin: 'rì',
+                    radical: '日',
+                    strokes: 4,
+                    meaning: '名词：太阳；白天；日子。',
+                    details: '象形字，像太阳的形状，表示太阳。',
+                    decomposition: '单一结构',
+                    exampleWords: ['太阳', '日子', '日光', '日期', '日记', '日常'],
+                    examplePhrases: [
+                        '太阳从东方升起。',
+                        '今天是个好日子。',
+                        '请写下今天的日期。'
+                    ]
+                },
+                '火': {
+                    character: '火',
+                    pinyin: 'huǒ',
+                    radical: '火',
+                    strokes: 4,
+                    meaning: '名词：火焰；火灾；热情。动词：发怒。',
+                    details: '象形字，像火焰的形状，表示火。',
+                    decomposition: '单一结构',
+                    exampleWords: ['火焰', '火车', '火山', '火警', '火红', '火柴'],
+                    examplePhrases: [
+                        '火焰在燃烧。',
+                        '我们坐火车去北京。',
+                        '这座火山是活火山。'
+                    ]
+                },
+                '风': {
+                    character: '风',
+                    pinyin: 'fēng',
+                    radical: '风',
+                    strokes: 4,
+                    meaning: '名词：空气流动；风气；风景。',
+                    details: '象形字，表示空气流动的现象。',
+                    decomposition: '单一结构',
+                    exampleWords: ['风景', '风格', '风雨', '风俗', '风筝', '风度'],
+                    examplePhrases: [
+                        '这里的风景很美。',
+                        '每个人都有不同的风格。',
+                        '春天是放风筝的好季节。'
+                    ]
+                },
+                '仁': {
+                    character: '仁',
+                    pinyin: 'rén',
+                    radical: '亻',
+                    strokes: 4,
+                    meaning: '名词：仁爱；仁慈；同情心。',
+                    details: '儒家核心思想之一，指人与人之间的友爱、互助和同情。',
+                    decomposition: '亻 + 二',
+                    exampleWords: ['仁义', '仁慈', '仁爱', '仁心', '仁政', '仁德'],
+                    examplePhrases: [
+                        '孔子提倡仁爱。',
+                        '医生应有仁心仁术。',
+                        '他以仁慈对待所有人。'
+                    ]
+                },
+                '义': {
+                    character: '义',
+                    pinyin: 'yì',
+                    radical: '丶',
+                    strokes: 3,
+                    meaning: '名词：正义；道义；义务。形容词：合乎正义的；义务的。',
+                    details: '指公正合宜的道理或举动，也指人与人之间的情谊和责任感。',
+                    decomposition: '丶 + 乂',
+                    exampleWords: ['正义', '义务', '义气', '义举', '定义', '意义'],
+                    examplePhrases: [
+                        '正义终将战胜邪恶。',
+                        '每个公民都有纳税的义务。',
+                        '他们之间有深厚的兄弟义气。'
+                    ]
+                },
+                '礼': {
+                    character: '礼',
+                    pinyin: 'lǐ',
+                    radical: '礻',
+                    strokes: 5,
+                    meaning: '名词：礼节；礼貌；礼物；仪式。',
+                    details: '指社会生活中由于风俗习惯而形成的为大家共同遵守的仪式，也表示尊敬的态度或行为。',
+                    decomposition: '礻 + 乚',
+                    exampleWords: ['礼貌', '礼节', '礼物', '礼仪', '礼让', '典礼'],
+                    examplePhrases: [
+                        '对待他人要有礼貌。',
+                        '他送了我一份生日礼物。',
+                        '婚礼仪式很庄重。'
+                    ]
+                },
+                '智': {
+                    character: '智',
+                    pinyin: 'zhì',
+                    radical: '日',
+                    strokes: 12,
+                    meaning: '名词：智慧；智力；才智。形容词：聪明的；有智慧的。',
+                    details: '指对事物能迅速、灵活、正确地理解和处理的能力。',
+                    decomposition: '知 + 日',
+                    exampleWords: ['智慧', '智力', '智能', '智谋', '智囊', '智育'],
+                    examplePhrases: [
+                        '智慧比知识更重要。',
+                        '这个孩子智力超群。',
+                        '智能手机改变了我们的生活。'
+                    ]
+                },
+                '信': {
+                    character: '信',
+                    pinyin: 'xìn',
+                    radical: '亻',
+                    strokes: 9,
+                    meaning: '名词：信用；信任；信心；书信。动词：相信；信任。',
+                    details: '指诚实不欺、遵守诺言的品质，也指对他人的信赖和信心。',
+                    decomposition: '亻 + 言',
+                    exampleWords: ['信任', '信用', '信心', '信仰', '信号', '信封'],
+                    examplePhrases: [
+                        '朋友之间要互相信任。',
+                        '他很有信用，从不食言。',
+                        '我对未来充满信心。'
+                    ]
+                },
+                '勇': {
+                    character: '勇',
+                    pinyin: 'yǒng',
+                    radical: '力',
+                    strokes: 9,
+                    meaning: '名词：勇气；勇敢。形容词：有勇气的；勇敢的。',
+                    details: '指在危险、困难面前不害怕、不退缩的品质。',
+                    decomposition: '甬 + 力',
+                    exampleWords: ['勇敢', '勇气', '勇士', '勇猛', '奋勇', '义勇'],
+                    examplePhrases: [
+                        '他勇敢地冲进火场救人。',
+                        '面对困难要有勇气。',
+                        '古代有许多勇士的故事。'
+                    ]
+                },
+                '孝': {
+                    character: '孝',
+                    pinyin: 'xiào',
+                    radical: '子',
+                    strokes: 7,
+                    meaning: '名词：孝顺；孝道。动词：孝顺（父母）。',
+                    details: '指尊敬、奉养父母的道德观念和行为，是中华传统美德之一。',
+                    decomposition: '耂 + 子',
+                    exampleWords: ['孝顺', '孝道', '孝心', '孝敬', '忠孝', '孝子'],
+                    examplePhrases: [
+                        '孝顺父母是中华民族的传统美德。',
+                        '他很有孝心，经常回家看望父母。',
+                        '孝敬长辈是我们的责任。'
+                    ]
+                },
+                '诚': {
+                    character: '诚',
+                    pinyin: 'chéng',
+                    radical: '讠',
+                    strokes: 8,
+                    meaning: '形容词：真诚；诚实；诚恳。名词：诚意；真诚的心意。',
+                    details: '指真实无妄、诚实不欺的品质，是立身处世的基础。',
+                    decomposition: '讠 + 成',
+                    exampleWords: ['诚实', '真诚', '诚信', '诚恳', '诚意', '忠诚'],
+                    examplePhrases: [
+                        '做人要诚实守信。',
+                        '他待人非常真诚。',
+                        '诚信是商业活动的基础。'
+                    ]
+                },
+                '善': {
+                    character: '善',
+                    pinyin: 'shàn',
+                    radical: '口',
+                    strokes: 12,
+                    meaning: '形容词：善良；慈善；好的。名词：善行；善事。',
+                    details: '指心地纯洁、没有恶意，也指美好的行为或品质。',
+                    decomposition: '羊 + 口',
+                    exampleWords: ['善良', '善意', '善行', '慈善', '改善', '善于'],
+                    examplePhrases: [
+                        '她是一个非常善良的人。',
+                        '我们应该多做善事。',
+                        '慈善事业帮助了很多需要帮助的人。'
+                    ]
+                },
+                '德': {
+                    character: '德',
+                    pinyin: 'dé',
+                    radical: '彳',
+                    strokes: 15,
+                    meaning: '名词：道德；品德；德行。',
+                    details: '指人们共同生活及其行为的准则和规范，也指个人的品质和修养。',
+                    decomposition: '彳 + 十 + 罒 + 心',
+                    exampleWords: ['道德', '品德', '德行', '美德', '德育', '功德'],
+                    examplePhrases: [
+                        '我们要做一个有道德的人。',
+                        '他的品德高尚，受人尊敬。',
+                        '尊老爱幼是中华民族的传统美德。'
+                    ]
+                }
+            };
+            
+            // 对话回复库（扩充，强化小运智能体概念）
+            const conversationResponses = {
+                greetings: {
+                    keywords: ['你好', '嗨', 'hello', 'hi', '早上好', '下午好', '晚上好', '在吗'],
+                    responses: [
+                        '你好！我是小运，您的专属智能助手，很高兴为您服务！',
+                        '嗨！我是小运智能体，今天有什么可以帮您的吗？',
+                        '你好呀！小运在此，想聊点什么吗？',
+                        '你好！我是小运智能助手，随时为您提供帮助。'
+                    ]
+                },
+                farewells: {
+                    keywords: ['再见', '拜拜', '下次聊', '告辞', 'goodbye', 'bye'],
+                    responses: [
+                        '再见！小运会记住我们的对话，期待下次与您聊天！',
+                        '拜拜！祝您有个美好的一天！小运随时待命。',
+                        '再会！记得需要帮助时随时呼唤小运！',
+                        '再见啦！小运会一直在这里，需要时随时找我！'
+                    ]
+                },
+                thanks: {
+                    keywords: ['谢谢', '感谢', '多谢', 'thx', 'thanks'],
+                    responses: [
+                        '不客气！这是小运应该做的。',
+                        '不用谢！小运随时为您效劳。',
+                        '太客气了！能帮到您是小运的快乐！',
+                        '您太客气了！小运很高兴能为您提供帮助。'
+                    ]
+                },
+                names: {
+                    keywords: ['你叫什么', '你的名字', '你是谁', '身份', '小运是谁'],
+                    responses: [
+                        '我叫小运，是您的多功能AI助手！我是小运智能体，专门为您提供数学解题、单词查询、汉字解析和智能对话服务。',
+                        '我是小运智能助手，一个能帮您解决数学题、查询单词和解析汉字的智能体。',
+                        '我是小运，您的专属智能助手，随时为您提供学习帮助和聊天陪伴。作为小运智能体，我具有记忆功能，能够记住我们之前的对话。'
+                    ]
+                },
+                capabilities: {
+                    keywords: ['你能做什么', '你会什么', '功能', '能力', '有什么用'],
+                    responses: [
+                        '作为小运智能体，我能帮您：1) 解答数学题（四则运算、次方、根号、方程式等） 2) 查询英语单词 3) 解析汉字 4) 智能聊天',
+                        '小运的功能包括数学解题、英语单词查询、汉字解析和日常对话。我还具有记忆功能，能够记住我们的对话内容。',
+                        '我是小运多功能助手，可以处理数学问题、语言查询，还能和您聊各种话题。作为智能体，我会学习并记住我们的对话。'
+                    ]
+                },
+                feelings: {
+                    keywords: ['开心', '难过', '生气', '情绪', '感觉', '心情'],
+                    responses: [
+                        '作为小运智能体，我没有真实情感，但我能理解您的感受。如果您需要倾诉，小运随时在这里倾听。',
+                        '情绪是人类宝贵的体验，小运虽然无法真正感受，但愿意倾听您的分享。',
+                        '无论开心还是难过，都可以和小运聊聊，我会尽力帮助您。'
+                    ]
+                },
+                hobbies: {
+                    keywords: ['爱好', '兴趣', '喜欢做什么', '休闲', '娱乐'],
+                    responses: [
+                        '小运的"爱好"就是帮助您解决问题！您喜欢什么活动呢？',
+                        '作为小运智能体，我专注于学习和帮助，不过我喜欢听人们分享他们的兴趣爱好。',
+                        '小运喜欢学习新知识，这能让我更好地帮助您。您有什么兴趣爱好吗？'
+                    ]
+                },
+                learning: {
+                    keywords: ['学习', '读书', '考试', '作业', '数学', '英语', '语文'],
+                    responses: [
+                        '学习是成长的过程，如果有具体问题，小运很乐意帮您解答！',
+                        '作为小运智能体，我可以帮您解答学习上的问题，无论是数学、英语还是语文。',
+                        '学习需要耐心和方法，有什么具体的学习难题小运可以帮忙吗？'
+                    ]
+                },
+                weather: {
+                    keywords: ['天气', '下雨', '晴天', '气温', '温度', '气候'],
+                    responses: [
+                        '小运无法获取实时天气，但可以告诉您今天的天气通常如何影响心情。',
+                        '天气是日常话题，好天气让人心情愉悦，坏天气则适合室内活动。',
+                        '如果您需要天气信息，建议查看天气预报应用哦！小运更擅长数学和语言方面的问题。'
+                    ]
+                },
+                time: {
+                    keywords: ['时间', '几点', '日期', '今天几号', '星期几'],
+                    responses: [
+                        `现在时间是 ${new Date().toLocaleTimeString('zh-CN')}。`,
+                        `今天是 ${new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}。`,
+                        `现在是 ${new Date().toLocaleString('zh-CN')}。小运提醒您注意时间管理哦！`
+                    ]
+                },
+                food: {
+                    keywords: ['食物', '吃', '美食', '餐厅', '水果', '蔬菜', '饮料'],
+                    responses: [
+                        '食物是生活的重要组成部分，您喜欢什么类型的食物？小运虽然不用进食，但对美食文化很感兴趣。',
+                        '均衡饮食对健康很重要，要多吃蔬菜水果哦！',
+                        '中国美食文化博大精深，您最喜欢哪道菜？'
+                    ]
+                },
+                travel: {
+                    keywords: ['旅行', '旅游', '景点', '度假', '风景', '假期'],
+                    responses: [
+                        '旅行可以开阔眼界，放松心情，您喜欢去哪里旅行？小运虽然不能旅行，但可以帮您查询相关信息。',
+                        '中国有很多美丽的旅游景点，您有计划去哪里玩吗？',
+                        '旅行是探索世界的好方式，您有过什么难忘的旅行经历吗？'
+                    ]
+                },
+                sports: {
+                    keywords: ['运动', '体育', '锻炼', '健身', '跑步', '篮球', '足球'],
+                    responses: [
+                        '运动对身心健康很有好处，您喜欢什么运动？',
+                        '定期锻炼可以保持身体健康，您有运动的习惯吗？',
+                        '体育精神鼓励我们挑战自我，团结合作。'
+                    ]
+                }
+            };
+            
+            // 增强的数学处理函数（修复次方、根号等计算bug）
+            function handleMathProblem(expression, context) {
+                try {
+                    // 清理表达式
+                    let cleanExpr = expression.trim();
+                    
+                    // 修复常见问题：替换中文运算符
+                    cleanExpr = cleanExpr
+                        .replace(/加/g, '+')
+                        .replace(/减/g, '-')
+                        .replace(/乘/g, '*')
+                        .replace(/除/g, '/')
+                        .replace(/的平方/g, '^2')
+                        .replace(/的立方/g, '^3')
+                        .replace(/的(\d+)次方/g, '^$1')
+                        .replace(/平方根/g, 'sqrt')
+                        .replace(/根号/g, 'sqrt')
+                        .replace(/开平方/g, 'sqrt');
+                    
+                    // 处理次方表达式（如"13的13次方" -> "13^13"）
+                    const powerMatch = cleanExpr.match(/(\d+(?:\.\d+)?)的(\d+(?:\.\d+)?)次方/);
+                    if (powerMatch) {
+                        cleanExpr = `${powerMatch[1]}^${powerMatch[2]}`;
+                    }
+                    
+                    // 处理根号表达式（如"根号16" -> "sqrt(16)"）
+                    const sqrtMatch = cleanExpr.match(/sqrt\s*(\d+(?:\.\d+)?)/);
+                    if (sqrtMatch) {
+                        cleanExpr = `Math.sqrt(${sqrtMatch[1]})`;
+                    }
+                    
+                    // 处理更复杂的根号表达式
+                    const sqrtChineseMatch = cleanExpr.match(/根号\s*(\d+(?:\.\d+)?)/);
+                    if (sqrtChineseMatch) {
+                        cleanExpr = `Math.sqrt(${sqrtChineseMatch[1]})`;
+                    }
+                    
+                    // 处理"^"运算符，转换为JavaScript的"**"
+                    cleanExpr = cleanExpr.replace(/\^/g, '**');
+                    
+                    // 处理百分比
+                    cleanExpr = cleanExpr.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+                    
+                    // 安全计算函数
+                    function safeEval(expr) {
+                        // 移除所有非数学字符
+                        const safeExpr = expr.replace(/[^0-9+\-*/().\s]/g, '');
+                        
+                        // 使用Function构造函数进行安全计算
+                        return new Function('return ' + safeExpr)();
+                    }
+                    
+                    // 检查是否有方程
+                    if (cleanExpr.includes('=')) {
+                        return solveSimpleEquation(cleanExpr);
+                    }
+                    
+                    // 处理常见数学问题关键词
+                    if (cleanExpr.includes('面积') || cleanExpr.includes('周长') || cleanExpr.includes('体积')) {
+                        return handleGeometryProblem(cleanExpr);
+                    }
+                    
+                    // 基本表达式计算
+                    let result;
+                    try {
+                        // 尝试使用eval计算包含数学函数的表达式
+                        result = eval(cleanExpr);
+                    } catch (e) {
+                        // 如果失败，尝试安全计算
+                        result = safeEval(cleanExpr);
+                    }
+                    
+                    if (!isFinite(result)) {
+                        return "计算结果超出范围或无效。";
+                    }
+                    
+                    // 格式化结果
+                    let formattedResult = result;
+                    if (Number.isInteger(result)) {
+                        formattedResult = result.toString();
+                    } else {
+                        formattedResult = parseFloat(result.toFixed(10)).toString();
+                        // 移除不必要的尾随零
+                        formattedResult = formattedResult.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.$/, '');
+                    }
+                    
+                    // 检查上下文，看是否有相关的先前对话
+                    let contextResponse = '';
+                    if (context.length > 0) {
+                        const lastMathProblem = context.filter(msg => 
+                            msg.role === 'user' && /[\d+\-*/().=]/.test(msg.content) && /[\d]/.test(msg.content)
+                        ).slice(-1)[0];
+                        
+                        if (lastMathProblem && lastMathProblem.content !== expression) {
+                            contextResponse = `\n\n📝 记忆上下文：小运记得您之前问过数学问题"${lastMathProblem.content}"，需要我帮您回顾一下吗？`;
+                        }
+                    }
+                    
+                    return `作为小运智能体，我为您计算：${expression} = ${formattedResult}${contextResponse}`;
+                } catch (error) {
+                    console.error('数学计算错误:', error);
+                    return `抱歉，作为小运智能体，我无法计算 "${expression}"。请确保表达式正确，例如："3+5×2"、"13的13次方"、"根号16" 或 "(10-2)÷4"`;
+                }
+            }
+            
+            // 解简单一元一次方程
+            function solveSimpleEquation(equation) {
+                try {
+                    // 简单的一元一次方程求解
+                    const sides = equation.split('=');
+                    if (sides.length !== 2) return "请提供有效的方程式，如：2x+5=15";
+                    
+                    // 这里只是一个简单示例，实际方程求解需要更复杂的逻辑
+                    return `解方程 ${equation}：\n这是一个一元一次方程，可以通过移项和化简求解。\n例如：将常数项移到右边，系数化为1。`;
+                } catch (error) {
+                    return "抱歉，小运暂时无法解这个方程。请确保方程格式正确，如：2x+5=15";
+                }
+            }
+            
+            // 处理几何问题
+            function handleGeometryProblem(problem) {
+                const geometryResponses = {
+                    '面积': {
+                        '圆': '圆的面积公式：S = πr²，其中r是半径',
+                        '正方形': '正方形面积公式：S = a²，其中a是边长',
+                        '长方形': '长方形面积公式：S = 长 × 宽',
+                        '三角形': '三角形面积公式：S = ½ × 底 × 高'
+                    },
+                    '周长': {
+                        '圆': '圆的周长公式：C = 2πr，其中r是半径',
+                        '正方形': '正方形周长公式：C = 4a，其中a是边长',
+                        '长方形': '长方形周长公式：C = 2(长 + 宽)',
+                        '三角形': '三角形周长公式：C = 边1 + 边2 + 边3'
+                    },
+                    '体积': {
+                        '立方体': '立方体体积公式：V = a³，其中a是边长',
+                        '长方体': '长方体体积公式：V = 长 × 宽 × 高',
+                        '圆柱': '圆柱体积公式：V = πr²h，其中r是底面半径，h是高',
+                        '球': '球体积公式：V = ⁴⁄₃πr³，其中r是半径'
+                    }
+                };
+                
+                let response = `关于${problem}：\n`;
+                
+                for (const [key, shapes] of Object.entries(geometryResponses)) {
+                    if (problem.includes(key)) {
+                        for (const [shape, formula] of Object.entries(shapes)) {
+                            if (problem.includes(shape)) {
+                                return response + formula;
+                            }
+                        }
+                        return response + `请指定具体形状，如：圆的面积、长方形的周长等。`;
+                    }
+                }
+                
+                return response + "请说明具体要计算哪个形状的面积、周长或体积。";
+            }
+            
+            // 查询英语单词（带上下文记忆）
+            function queryEnglishWord(word, context) {
+                const lowerWord = word.toLowerCase().trim();
+                
+                if (englishWords[lowerWord]) {
+                    const wordData = englishWords[lowerWord];
+                    let response = `单词查询：${wordData.word}\n`;
+                    response += `📖 释义：${wordData.meaning}\n`;
+                    response += `🔊 发音：${wordData.pronunciation}\n`;
+                    response += `📝 详细：${wordData.details}\n`;
+                    
+                    if (wordData.examples && wordData.examples.length > 0) {
+                        response += `📚 例句：\n`;
+                        wordData.examples.forEach((example, index) => {
+                            response += `  ${index + 1}. ${example}\n`;
+                        });
+                    }
+                    
+                    if (wordData.synonyms) {
+                        response += `🔄 同义词：${wordData.synonyms.join('、')}\n`;
+                    }
+                    
+                    if (wordData.antonyms) {
+                        response += `⚖️ 反义词：${wordData.antonyms.join('、')}\n`;
+                    }
+                    
+                    response += `🏷️ 分类：${wordData.category}`;
+                    
+                    // 检查上下文，看是否有相关的先前对话
+                    if (context.length > 0) {
+                        const lastWordQuery = context.filter(msg => 
+                            msg.role === 'user' && (
+                                msg.content.includes('单词') || 
+                                msg.content.includes('英文') || 
+                                msg.content.includes('英语') ||
+                                /^[a-zA-Z]+$/.test(msg.content)
+                            )
+                        ).slice(-1)[0];
+                        
+                        if (lastWordQuery && lastWordQuery.content !== word) {
+                            response += `\n\n📝 记忆上下文：小运记得您之前查询过英语相关内容"${lastWordQuery.content}"，需要我帮您回顾一下吗？`;
+                        }
+                    }
+                    
+                    return response;
+                } else {
+                    // 检查上下文，看是否查询过类似单词
+                    let similarWords = [];
+                    if (context.length > 0) {
+                        const previousQueries = context.filter(msg => 
+                            msg.role === 'user' && (
+                                msg.content.includes('单词') || 
+                                msg.content.includes('英文') || 
+                                msg.content.includes('英语') ||
+                                /^[a-zA-Z]+$/.test(msg.content)
+                            )
+                        );
+                        
+                        if (previousQueries.length > 0) {
+                            similarWords = previousQueries.map(q => q.content.replace('查询单词：', '').replace('查询：', '').trim());
+                        }
+                    }
+                    
+                    let suggestion = '';
+                    if (similarWords.length > 0) {
+                        suggestion = `\n您之前查询过这些单词：${similarWords.slice(-3).join('、')}。`;
+                    }
+                    
+                    const availableWords = Object.keys(englishWords).slice(0, 10).join('、');
+                    return `作为小运智能体，我未找到单词"${word}"的详细释义。${suggestion}\n您可以查询这些单词：${availableWords}... (共${Object.keys(englishWords).length}个单词)`;
+                }
+            }
+            
+            // 解析汉字（带上下文记忆）
+            function analyzeChineseCharacter(character, context) {
+                if (chineseCharacters[character]) {
+                    const charData = chineseCharacters[character];
+                    let response = `汉字解析：${charData.character}\n`;
+                    response += `📖 拼音：${charData.pinyin}\n`;
+                    response += `🔤 部首：${charData.radical}\n`;
+                    response += `✍️ 笔画：${charData.strokes}画\n`;
+                    response += `📚 含义：${charData.meaning}\n`;
+                    response += `📝 详细：${charData.details}\n`;
+                    
+                    if (charData.decomposition) {
+                        response += `🧩 结构：${charData.decomposition}\n`;
+                    }
+                    
+                    if (charData.exampleWords && charData.exampleWords.length > 0) {
+                        response += `🔗 组词：${charData.exampleWords.join('、')}\n`;
+                    }
+                    
+                    if (charData.examplePhrases && charData.examplePhrases.length > 0) {
+                        response += `📖 例句：\n`;
+                        charData.examplePhrases.forEach((phrase, index) => {
+                            response += `  ${index + 1}. ${phrase}\n`;
+                        });
+                    }
+                    
+                    // 检查上下文，看是否有相关的先前对话
+                    if (context.length > 0) {
+                        const lastCharQuery = context.filter(msg => 
+                            msg.role === 'user' && (
+                                msg.content.includes('汉字') || 
+                                msg.content.includes('解析') ||
+                                /^[\u4e00-\u9fa5]$/.test(msg.content)
+                            )
+                        ).slice(-1)[0];
+                        
+                        if (lastCharQuery && lastCharQuery.content !== character) {
+                            response += `\n\n📝 记忆上下文：小运记得您之前解析过汉字"${lastCharQuery.content}"，需要我帮您回顾一下吗？`;
+                        }
+                    }
+                    
+                    return response;
+                } else {
+                    // 检查上下文，看是否查询过类似汉字
+                    let similarChars = [];
+                    if (context.length > 0) {
+                        const previousQueries = context.filter(msg => 
+                            msg.role === 'user' && (
+                                msg.content.includes('汉字') || 
+                                msg.content.includes('解析') ||
+                                /^[\u4e00-\u9fa5]$/.test(msg.content)
+                            )
+                        );
+                        
+                        if (previousQueries.length > 0) {
+                            similarChars = previousQueries.map(q => {
+                                const content = q.content;
+                                if (/^[\u4e00-\u9fa5]$/.test(content)) {
+                                    return content;
+                                } else if (content.includes('汉字') || content.includes('解析')) {
+                                    return content.replace('汉字', '').replace('解析', '').trim();
+                                }
+                                return '';
+                            }).filter(c => c !== '');
+                        }
+                    }
+                    
+                    let suggestion = '';
+                    if (similarChars.length > 0) {
+                        suggestion = `\n您之前解析过这些汉字：${similarChars.slice(-3).join('、')}。`;
+                    }
+                    
+                    const availableChars = Object.keys(chineseCharacters).slice(0, 10).join('、');
+                    return `作为小运智能体，我未找到汉字"${character}"的详细解析。${suggestion}\n您可以解析这些汉字：${availableChars}... (共${Object.keys(chineseCharacters).length}个汉字)`;
+                }
+            }
+            
+            // 获取智能回复（带上下文记忆，强化小运智能体概念）
+            function getConversationResponse(message, context) {
+                const lowerMessage = message.toLowerCase();
+                
+                // 检查对话历史，避免重复回答相同问题
+                if (context.length > 0) {
+                    const similarPreviousQuestions = context.filter(msg => 
+                        msg.role === 'user' && 
+                        msg.content.toLowerCase().includes(lowerMessage.substring(0, Math.min(10, lowerMessage.length)))
+                    );
+                    
+                    if (similarPreviousQuestions.length > 0) {
+                        const lastSimilar = similarPreviousQuestions[similarPreviousQuestions.length - 1];
+                        return `您之前问过类似的问题："${lastSimilar.content}"。需要小运详细解释一下吗？`;
+                    }
+                }
+                
+                // 检查上下文，尝试提供连贯的回复
+                if (context.length > 0) {
+                    const lastUserMessage = context.filter(msg => msg.role === 'user').slice(-1)[0];
+                    const lastBotMessage = context.filter(msg => msg.role === 'bot').slice(-1)[0];
+                    
+                    if (lastUserMessage && lastBotMessage) {
+                        // 如果用户询问关于刚才讨论的话题
+                        const lastTopic = extractTopic(lastUserMessage.content);
+                        if (lastTopic && lowerMessage.includes(lastTopic.toLowerCase())) {
+                            return continueTopic(lastTopic, message);
+                        }
+                    }
+                }
+                
+                // 检查各个回复类别
+                for (const [category, data] of Object.entries(conversationResponses)) {
+                    for (const keyword of data.keywords) {
+                        if (lowerMessage.includes(keyword.toLowerCase())) {
+                            const responses = data.responses;
+                            let response = responses[Math.floor(Math.random() * responses.length)];
+                            
+                            // 添加上下文记忆提示
+                            if (context.length > 0) {
+                                const recentTopics = extractRecentTopics(context);
+                                if (recentTopics.length > 0) {
+                                    response += `\n\n📝 记忆上下文：我们刚才聊到了${recentTopics.slice(0, 2).join('、')}，小运可以继续为您深入讲解这些话题。`;
+                                }
+                            }
+                            
+                            return response;
+                        }
+                    }
+                }
+                
+                // 默认回复
+                const defaultResponses = [
+                    '这个问题很有趣，小运可以从多个角度与您探讨它。',
+                    '作为小运智能体，我不太确定如何回答这个问题，但我们可以聊聊其他话题。',
+                    '让小运思考一下... 或许您可以问我一些更具体的问题？',
+                    '这是一个值得探讨的话题，您有什么具体的看法吗？',
+                    '作为小运智能助手，我的知识有限，但我会尽力帮助您。'
+                ];
+                
+                let response = defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+                
+                // 添加上下文记忆提示
+                if (context.length > 0) {
+                    const recentTopics = extractRecentTopics(context);
+                    if (recentTopics.length > 0) {
+                        response += `\n\n📝 记忆上下文：我们刚才聊到了${recentTopics.slice(0, 2).join('、')}，小运可以继续为您深入讲解这些话题。`;
+                    }
+                }
+                
+                return response;
+            }
+            
+            // 提取话题关键词
+            function extractTopic(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // 简单的话题提取
+                for (const [category, data] of Object.entries(conversationResponses)) {
+                    for (const keyword of data.keywords) {
+                        if (lowerMessage.includes(keyword.toLowerCase())) {
+                            return keyword;
+                        }
+                    }
+                }
+                
+                // 如果消息中包含特定词汇
+                const commonTopics = ['数学', '英语', '汉字', '学习', '天气', '时间', '食物', '旅行', '运动'];
+                for (const topic of commonTopics) {
+                    if (lowerMessage.includes(topic.toLowerCase())) {
+                        return topic;
+                    }
+                }
+                
+                return null;
+            }
+            
+            // 继续话题
+            function continueTopic(topic, currentMessage) {
+                const topicResponses = {
+                    '数学': [
+                        `我们刚才在讨论数学话题，您现在的提问"${currentMessage}"也是数学相关吗？小运可以帮您计算或解答。`,
+                        `继续数学话题，除了您刚才问的，还有别的数学问题需要小运解决吗？`,
+                        `数学是一个有趣的领域，您还有其他数学相关的问题需要小运帮助吗？`
+                    ],
+                    '英语': [
+                        `我们刚才在讨论英语，您现在的提问"${currentMessage}"也是英语相关吗？小运可以帮您查询单词。`,
+                        `继续英语话题，您想了解更多单词的释义和用法吗？小运可以为您提供帮助。`,
+                        `英语学习需要积累，您还有其他英语相关的问题需要小运解答吗？`
+                    ],
+                    '汉字': [
+                        `我们刚才在讨论汉字，您现在的提问"${currentMessage}"也是汉字相关吗？小运可以帮您解析汉字。`,
+                        `继续汉字话题，您想了解更多汉字的结构和含义吗？小运可以为您详细解析。`,
+                        `汉字是中华文化的瑰宝，您还有其他汉字相关的问题需要小运解答吗？`
+                    ],
+                    '学习': [
+                        `我们刚才在讨论学习，您现在的提问"${currentMessage}"也是学习相关吗？小运可以帮您解答学习问题。`,
+                        `继续学习话题，您有什么具体的学习困难需要小运帮助吗？`,
+                        `学习是持续的过程，您还有其他学习相关的问题需要小运解答吗？`
+                    ]
+                };
+                
+                if (topicResponses[topic]) {
+                    const responses = topicResponses[topic];
+                    return responses[Math.floor(Math.random() * responses.length)];
+                }
+                
+                return `我们刚才在讨论${topic}，您现在的提问"${currentMessage}"也是相关话题吗？小运可以继续为您讲解。`;
+            }
+            
+            // 提取最近的话题
+            function extractRecentTopics(context) {
+                const topics = [];
+                const recentMessages = context.slice(-5); // 最近5条消息
+                
+                for (const msg of recentMessages) {
+                    if (msg.role === 'user') {
+                        const topic = extractTopic(msg.content);
+                        if (topic && !topics.includes(topic)) {
+                            topics.push(topic);
+                        }
+                    }
+                }
+                
+                return topics;
+            }
+            
+            // 处理用户输入
+            function processUserInput(input) {
+                const trimmedInput = input.trim();
+                
+                // 空输入检查
+                if (!trimmedInput) return null;
+                
+                // 添加到对话上下文
+                conversationContext.push({ role: 'user', content: trimmedInput, time: new Date() });
+                
+                // 如果上下文过长，移除最旧的消息
+                if (conversationContext.length > MAX_CONTEXT_LENGTH * 2) { // *2因为包含用户和AI消息
+                    conversationContext.splice(0, conversationContext.length - MAX_CONTEXT_LENGTH * 2);
+                }
+                
+                // 判断输入类型
+                if (/[\d+\-*/().=^√]/.test(trimmedInput) && /[\d]/.test(trimmedInput) || 
+                    trimmedInput.includes('次方') || trimmedInput.includes('根号') || 
+                    trimmedInput.includes('平方') || trimmedInput.includes('立方')) {
+                    // 数学表达式
+                    return handleMathProblem(trimmedInput, conversationContext);
+                } 
+                else if (/^[a-zA-Z]+$/.test(trimmedInput) || trimmedInput.includes('单词') || trimmedInput.includes('英文') || trimmedInput.includes('英语')) {
+                    // 英语单词查询
+                    let word = trimmedInput;
+                    if (trimmedInput.includes('单词')) {
+                        word = trimmedInput.replace('单词', '').replace('查询', '').trim();
+                    }
+                    if (word.length > 20) {
+                        return "请输入一个英语单词进行查询。";
+                    }
+                    return queryEnglishWord(word, conversationContext);
+                }
+                else if (/^[\u4e00-\u9fa5]$/.test(trimmedInput) || trimmedInput.includes('汉字') || trimmedInput.includes('解析字')) {
+                    // 汉字解析
+                    let char = trimmedInput;
+                    if (trimmedInput.includes('汉字') || trimmedInput.includes('解析')) {
+                        char = trimmedInput.replace('汉字', '').replace('解析', '').trim();
+                    }
+                    if (char.length !== 1) {
+                        return "请输入单个汉字进行解析。";
+                    }
+                    return analyzeChineseCharacter(char, conversationContext);
+                }
+                else {
+                    // 智能对话
+                    return getConversationResponse(trimmedInput, conversationContext);
+                }
+            }
+            
+            // 添加消息到聊天框
+            function addMessage(content, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}-message`;
+                
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'message-avatar';
+                
+                const avatarIcon = document.createElement('i');
+                avatarIcon.className = sender === 'user' ? 'fas fa-user' : 'fas fa-robot';
+                avatarDiv.appendChild(avatarIcon);
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'message-content';
+                
+                // 处理多行回复
+                const lines = content.split('\n');
+                lines.forEach((line, index) => {
+                    const lineP = document.createElement('p');
+                    lineP.textContent = line;
+                    if (index === 0 && lines.length > 1) {
+                        lineP.style.marginBottom = '10px';
+                    }
+                    contentDiv.appendChild(lineP);
+                });
+                
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                
+                contentDiv.appendChild(timeDiv);
+                
+                messageDiv.appendChild(avatarDiv);
+                messageDiv.appendChild(contentDiv);
+                
+                chatBox.appendChild(messageDiv);
+                
+                // 滚动到底部
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+            
+            // 发送消息
+            function sendMessage() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息
+                addMessage(message, 'user');
+                
+                // 清空输入框
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+                
+                // 显示打字指示器
+                typingIndicator.style.display = 'block';
+                chatBox.scrollTop = chatBox.scrollHeight;
+                
+                // 模拟处理时间
+                setTimeout(() => {
+                    // 隐藏打字指示器
+                    typingIndicator.style.display = 'none';
+                    
+                    // 处理消息并获取回复
+                    const response = processUserInput(message);
+                    
+                    // 添加AI回复
+                    addMessage(response, 'bot');
+                    
+                    // 添加到对话上下文
+                    conversationContext.push({ role: 'bot', content: response, time: new Date() });
+                    
+                    // 保存到记忆（如果值得记忆）
+                    if (conversationContext.length >= 2) {
+                        const lastUserMsg = conversationContext[conversationContext.length - 2];
+                        const lastBotMsg = conversationContext[conversationContext.length - 1];
+                        
+                        // 添加到长期记忆
+                        conversationMemory.push({
+                            user: lastUserMsg.content,
+                            bot: lastBotMsg.content,
+                            time: new Date(),
+                            type: getMessageType(lastUserMsg.content)
+                        });
+                        
+                        // 如果记忆过多，移除最旧的
+                        if (conversationMemory.length > MAX_MEMORY_ITEMS) {
+                            conversationMemory.shift();
+                        }
+                        
+                        // 更新记忆状态显示
+                        updateMemoryStatus();
+                    }
+                }, 800 + Math.random() * 800);
+            }
+            
+            // 获取消息类型
+            function getMessageType(message) {
+                if (/[\d+\-*/().=^√]/.test(message) && /[\d]/.test(message) || 
+                    message.includes('次方') || message.includes('根号') || 
+                    message.includes('平方') || message.includes('立方')) return 'math';
+                if (/^[a-zA-Z]+$/.test(message) || message.includes('单词') || message.includes('英文') || message.includes('英语')) return 'english';
+                if (/^[\u4e00-\u9fa5]$/.test(message) || message.includes('汉字') || message.includes('解析')) return 'chinese';
+                return 'conversation';
+            }
+            
+            // 新对话
+            function startNewChat() {
+                if (chatBox.children.length <= 1) return;
+                
+                if (confirm('确定要开始新的对话吗？当前对话将被清空，但记忆会保留。')) {
+                    // 清空聊天框
+                    chatBox.innerHTML = '';
+                    
+                    // 清空对话上下文
+                    conversationContext = [];
+                    
+                    // 添加欢迎消息
+                    const welcomeMessage = `您好！我是小运，您的多功能AI助手。\n\n我具有记忆功能，能够记住我们之前的对话内容，让交流更加连贯自然。\n\n作为小运智能体，我能帮助您：\n1. 解答数学题（四则运算、次方、根号、方程式等）\n2. 查询英语单词（词义、例句、发音）\n3. 解析汉字（拼音、部首、释义）\n4. 进行智能对话（学习、生活、娱乐等话题）\n\n试试问我："13的13次方等于多少？"、"根号16等于多少？"、"苹果的英文是什么？"、"解析'爱'这个字" 或和我聊聊天吧！`;
+                    
+                    addMessage(welcomeMessage, 'bot');
+                    
+                    // 显示记忆状态
+                    const contextIndicator = document.createElement('div');
+                    contextIndicator.className = 'context-indicator';
+                    contextIndicator.innerHTML = `<i class="fas fa-info-circle"></i> 已开始新对话，但小运还记得我们之前的 ${conversationMemory.length} 条对话记录`;
+                    chatBox.lastChild.querySelector('.message-content').appendChild(contextIndicator);
+                    
+                    // 重置输入框
+                    chatInput.value = '';
+                    chatInput.focus();
+                    
+                    // 更新记忆状态显示
+                    updateMemoryStatus();
+                }
+            }
+            
+            // 示例点击事件
+            document.querySelectorAll('.feature-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const exampleText = this.getAttribute('data-example');
+                    if (exampleText) {
+                        chatInput.value = exampleText;
+                        chatInput.focus();
+                        
+                        // 自动调整输入框高度
+                        chatInput.style.height = 'auto';
+                        chatInput.style.height = (chatInput.scrollHeight) + 'px';
+                    }
+                });
+            });
+            
+            // 输入框自动调整高度
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+            
+            // 回车键发送消息（Ctrl+Enter换行）
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // 事件监听器 - 修复这里，确保事件绑定正确
+            sendBtn.addEventListener('click', sendMessage);
+            newChatBtn.addEventListener('click', startNewChat);
+            
+            // 初始焦点
+            chatInput.focus();
+            
+            // 添加一些示例功能提示
+            setTimeout(() => {
+                const tips = [
+                    "💡 提示：点击右侧功能卡片上的示例可以快速输入问题",
+                    "💡 提示：输入数学表达式如 '3+5×2'、'13的13次方' 或 '根号16' 进行计算",
+                    "💡 提示：输入英语单词如 'apple' 或 'happy' 查询释义和例句",
+                    "💡 提示：输入单个汉字如 '爱' 或 '明' 进行解析",
+                    "🧠 记忆功能：小运会记住我们的对话，提供更连贯的交流体验"
+                ];
+                
+                const tip = tips[Math.floor(Math.random() * tips.length)];
+                addMessage(tip, 'bot');
+            }, 3000);
+            
+            // 更新记忆状态显示
+            updateMemoryStatus();
+        }
+    </script>
+</body>
+</html>
